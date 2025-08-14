@@ -1,5 +1,5 @@
 import { debounce } from './lib.js'
-import { PlacesQuery, PlacesLatLon } from './services/places-api.js'
+import { PlacesService } from './services/places-api.js'
 
 // Global variables
 let map = null
@@ -33,7 +33,7 @@ async function handleSearch() {
 
   try {
 
-    const data = await PlacesQuery(query, 5)
+    const data = await PlacesService.placesQuery(query, 5)
 
     resultsContainer.innerHTML = ''
     data.forEach((item) => {
@@ -68,8 +68,8 @@ async function searchPlace(query, lat = null, lon = null) {
   try {
 
     const data = (lat && lon)
-      ? await PlacesLatLon(lat, lon)
-      : await PlacesQuery(query)
+      ? await PlacesService.placesLatLon(lat, lon)
+      : await PlacesService.placesQuery(query)
 
     // Process result
     const result = Array.isArray(data) ? data[0] : data
@@ -85,7 +85,7 @@ async function searchPlace(query, lat = null, lon = null) {
 
     // Show results
     document.getElementById('results').innerHTML = `
-          <div class="card bg-dark text-light mb-3">
+          <div class="card bg-light text-dark mb-3">
             <div class="card-body">
               <h5 class="card-title">${display_name}</h5>
               <p class="card-text">
