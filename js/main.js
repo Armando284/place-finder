@@ -1,7 +1,5 @@
 import { debounce } from './lib.js'
-
-// Configuration
-const LOCATIONIQ_API_KEY = 'pk.7e062b3344a27b46148884a5da90143f' // Replace with your key
+import { PlacesQuery, PlacesLatLon } from './services/places-api.js'
 
 // Global variables
 let map = null
@@ -34,12 +32,8 @@ async function handleSearch() {
   }
 
   try {
-    const response = await fetch(
-      `https://api.locationiq.com/v1/autocomplete?key=${LOCATIONIQ_API_KEY}&q=${encodeURIComponent(
-        query
-      )}&limit=5`
-    )
-    const data = await response.json()
+
+    const data = await PlacesQuery(query, 5)
 
     resultsContainer.innerHTML = ''
     data.forEach((item) => {
@@ -72,17 +66,10 @@ searchInput.addEventListener('input', debouncedSearch);
 // Search place by name or coordinates
 async function searchPlace(query, lat = null, lon = null) {
   try {
-    let url
-    if (lat && lon) {
-      url = `https://api.locationiq.com/v1/reverse?key=${LOCATIONIQ_API_KEY}&lat=${lat}&lon=${lon}&format=json`
-    } else {
-      url = `https://api.locationiq.com/v1/search?key=${LOCATIONIQ_API_KEY}&q=${encodeURIComponent(
-        query
-      )}&format=json&limit=1`
-    }
 
-    const response = await fetch(url)
-    const data = await response.json()
+    const data = (lat && lon)
+      ? await PlacesLatLon(lat, lon)
+      : await PlacesQuery(query)
 
     // Process result
     const result = Array.isArray(data) ? data[0] : data
@@ -98,7 +85,7 @@ async function searchPlace(query, lat = null, lon = null) {
 
     // Show results
     document.getElementById('results').innerHTML = `
-          <div class="card">
+          <div class="card bg-dark text-light mb-3">
             <div class="card-body">
               <h5 class="card-title">${display_name}</h5>
               <p class="card-text">
